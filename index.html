@@ -2,7 +2,7 @@
 <html lang="en-GB">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <title>Finance Hub</title>
   <meta name="theme-color" content="#090d16" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -44,6 +44,7 @@
     .kpi-strip { max-width: 680px; margin: 0 auto; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
     .kpi-card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; }
     .kpi-label { font-size: 10px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); margin-bottom: 2px; }
+    input.kpi-name { display: block; background: transparent; border: none; border-bottom: 1px dashed var(--border-strong); border-radius: 0; padding: 0; font-size: 10px; color: var(--muted); }
     .kpi-value { font-size: 15px; font-weight: 600; color: var(--text); }
     .kpi-value.accent { color: var(--accent); }
     .kpi-value.danger { color: var(--danger); }
@@ -115,7 +116,6 @@
           <span class="card-title">Household Bills</span>
           <span class="badge">Monthly</span>
         </div>
-        <input type="text" id="partnerInput" maxlength="20" placeholder="Partner's name" aria-label="Partner's name" style="margin-bottom:10px" oninput="updatePartnerName(this.value)" />
         <div class="row-list" id="houseList"></div>
         <button class="btn-add" onclick="addHouseRow()">+ Add Household Bill</button>
       </div>
@@ -291,7 +291,7 @@
         strip.innerHTML = `
           <div class="kpi-card"><div class="kpi-label">Total</div><div class="kpi-value">${fmt(h.total)}</div></div>
           <div class="kpi-card"><div class="kpi-label">My Share</div><div class="kpi-value accent">${fmt(h.myShare)}</div></div>
-          <div class="kpi-card"><div class="kpi-label">${escapeHtml(partnerName())}</div><div class="kpi-value">${fmt(h.partnerShare)}</div></div>
+          <div class="kpi-card"><input class="kpi-label kpi-name" type="text" maxlength="20" aria-label="Edit partner's name" value="${escapeHtml(state.partnerName || '')}" placeholder="Partner ✎" oninput="updatePartnerName(this.value)" /><div class="kpi-value">${fmt(h.partnerShare)}</div></div>
         `;
       } else if (state.activeTab === 'personal') {
         sub.textContent = 'Personal Cash Flow · 4-Weekly';
@@ -317,10 +317,9 @@
     }
 
     function partnerName() { return String(state.partnerName || '').trim() || 'Partner'; }
-    function updatePartnerName(val) { state.partnerName = val; saveState(); renderKPIs(); renderHouse(); }
+    function updatePartnerName(val) { state.partnerName = val; saveState(); renderHouse(); }
 
     function renderHouse() {
-      document.getElementById('partnerInput').value = state.partnerName || '';
       const list = document.getElementById('houseList');
       list.innerHTML = state.house.map(item => {
         const { mine, theirs } = getShares(item);
