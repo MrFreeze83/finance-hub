@@ -12,7 +12,7 @@
   <link rel="apple-touch-icon" href="thumbnail.jpg" />
   <meta property="og:title" content="Finance Hub" />
   <meta property="og:description" content="Private, offline household and personal cash-flow tracker." />
-  <meta property="og:image" content="thumbnail.jpg" />
+  <meta property="og:image" content="https://mrfreeze83.github.io/finance-hub/thumbnail.jpg" />
   <style>
     :root {
       --bg: #090d16;
@@ -115,6 +115,7 @@
           <span class="card-title">Household Bills</span>
           <span class="badge">Monthly</span>
         </div>
+        <input type="text" id="partnerInput" maxlength="20" placeholder="Partner's name" aria-label="Partner's name" style="margin-bottom:10px" oninput="updatePartnerName(this.value)" />
         <div class="row-list" id="houseList"></div>
         <button class="btn-add" onclick="addHouseRow()">+ Add Household Bill</button>
       </div>
@@ -285,7 +286,7 @@
         strip.innerHTML = `
           <div class="kpi-card"><div class="kpi-label">Total</div><div class="kpi-value">${fmt(h.total)}</div></div>
           <div class="kpi-card"><div class="kpi-label">My Share</div><div class="kpi-value accent">${fmt(h.myShare)}</div></div>
-          <div class="kpi-card"><div class="kpi-label">Partner</div><div class="kpi-value">${fmt(h.partnerShare)}</div></div>
+          <div class="kpi-card"><div class="kpi-label">${escapeHtml(partnerName())}</div><div class="kpi-value">${fmt(h.partnerShare)}</div></div>
         `;
       } else if (state.activeTab === 'personal') {
         sub.textContent = 'Personal Cash Flow · 4-Weekly';
@@ -310,7 +311,11 @@
       }
     }
 
+    function partnerName() { return String(state.partnerName || '').trim() || 'Partner'; }
+    function updatePartnerName(val) { state.partnerName = val; saveState(); renderKPIs(); renderHouse(); }
+
     function renderHouse() {
+      document.getElementById('partnerInput').value = state.partnerName || '';
       const list = document.getElementById('houseList');
       list.innerHTML = state.house.map(item => {
         const val = Number(item.total) || 0;
@@ -323,10 +328,10 @@
             <select onchange="updateHouse(${item.id}, 'split', this.value)">
               <option value="50" ${item.split === '50' ? 'selected' : ''}>50 / 50</option>
               <option value="me" ${item.split === 'me' ? 'selected' : ''}>100% Me</option>
-              <option value="partner" ${item.split === 'partner' ? 'selected' : ''}>100% Partner</option>
+              <option value="partner" ${item.split === 'partner' ? 'selected' : ''}>100% ${escapeHtml(partnerName())}</option>
             </select>
             <button class="btn-del" onclick="deleteHouse(${item.id})" title="Delete">&times;</button>
-            <div class="item-meta"><span>Me: ${fmt(mine)}</span><span>Partner: ${fmt(theirs)}</span></div>
+            <div class="item-meta"><span>Me: ${fmt(mine)}</span><span>${escapeHtml(partnerName())}: ${fmt(theirs)}</span></div>
           </div>
         `;
       }).join('');
@@ -343,7 +348,7 @@
         const total = Number(item.total) || 0;
         const mine = item.split === '50' ? total / 2 : item.split === 'me' ? total : 0;
         const theirs = item.split === '50' ? total / 2 : item.split === 'partner' ? total : 0;
-        row.querySelector('.item-meta').innerHTML = `<span>Me: ${fmt(mine)}</span><span>Partner: ${fmt(theirs)}</span>`;
+        row.querySelector('.item-meta').innerHTML = `<span>Me: ${fmt(mine)}</span><span>${escapeHtml(partnerName())}: ${fmt(theirs)}</span>`;
       }
     }
 
