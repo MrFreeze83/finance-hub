@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Finance Hub</title>
+  <meta name="theme-color" content="#090d16" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Finance Hub" />
+  <link rel="icon" type="image/jpeg" href="thumbnail.jpg" />
+  <link rel="apple-touch-icon" href="thumbnail.jpg" />
+  <meta property="og:title" content="Finance Hub" />
+  <meta property="og:description" content="Private, offline household and personal cash-flow tracker." />
+  <meta property="og:image" content="thumbnail.jpg" />
+  <style>
+    :root {
+      --bg: #090d16;
+      --surface: #111827;
+      --surface-2: #161f32;
+      --border: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.14);
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --accent: #10b981;
+      --accent-soft: rgba(16, 185, 129, 0.14);
+      --danger: #f43f5e;
+      --danger-soft: rgba(244, 63, 94, 0.14);
+      --radius: 14px;
+      --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body { font-family: var(--font); background: var(--bg); color: var(--text); min-height: 100vh; padding-bottom: 108px; line-height: 1.4; font-variant-numeric: tabular-nums; }
+    header { position: sticky; top: 0; z-index: 20; background: rgba(9, 13, 22, 0.85); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); border-bottom: 1px solid var(--border); padding: calc(env(safe-area-inset-top, 0px) + 12px) 16px 12px; }
+    .header-top { display: flex; align-items: center; justify-content: space-between; max-width: 680px; margin: 0 auto 12px; }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-icon { width: 32px; height: 32px; border-radius: 9px; overflow: hidden; border: 1px solid var(--border-strong); background: var(--surface-2); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .brand-icon img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .brand h1 { font-size: 16px; font-weight: 600; letter-spacing: -0.01em; }
+    .brand span { font-size: 11px; color: var(--muted); display: block; }
+    .header-actions { display: flex; gap: 6px; }
+    .btn-ghost { background: var(--surface-2); border: 1px solid var(--border); color: var(--text); font-size: 12px; font-weight: 500; padding: 6px 10px; border-radius: 8px; cursor: pointer; }
+    .btn-ghost:active { opacity: 0.75; }
+    .kpi-strip { max-width: 680px; margin: 0 auto; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .kpi-card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; }
+    .kpi-label { font-size: 10px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); margin-bottom: 2px; }
+    .kpi-value { font-size: 15px; font-weight: 600; color: var(--text); }
+    .kpi-value.accent { color: var(--accent); }
+    .kpi-value.danger { color: var(--danger); }
+    main { max-width: 680px; margin: 0 auto; padding: 14px 16px; }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; margin-bottom: 12px; }
+    .card-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+    .card-title { font-size: 13px; font-weight: 600; color: var(--text); }
+    .badge { font-size: 10px; font-weight: 600; padding: 3px 7px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); text-transform: uppercase; letter-spacing: 0.03em; }
+    .badge.muted { background: var(--surface-2); color: var(--muted); }
+    .row-list { display: flex; flex-direction: column; gap: 8px; }
+    .item-row { display: grid; grid-template-columns: 1.4fr 0.9fr 0.85fr auto; gap: 6px; align-items: center; background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 8px; }
+    .item-row.personal { grid-template-columns: 1.5fr 1fr auto; }
+    .item-row.savings { grid-template-columns: 1.3fr 1fr 0.7fr auto; }
+    .item-meta { grid-column: 1 / -1; display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); padding-top: 4px; border-top: 1px dashed var(--border); margin-top: 2px; }
+    input, select { width: 100%; background: #0b1120; border: 1px solid var(--border); color: var(--text); border-radius: 7px; padding: 7px 8px; font-size: 13px; font-family: inherit; outline: none; }
+    input:focus, select:focus { border-color: var(--accent); }
+    input[type="number"] { text-align: right; }
+    .btn-del { background: transparent; border: none; color: var(--muted); font-size: 16px; padding: 4px 6px; cursor: pointer; border-radius: 6px; }
+    .btn-del:hover { color: var(--danger); background: var(--danger-soft); }
+    .btn-add { width: 100%; margin-top: 10px; background: var(--accent-soft); border: 1px solid rgba(16, 185, 129, 0.35); color: var(--accent); font-size: 13px; font-weight: 600; padding: 9px; border-radius: 10px; cursor: pointer; }
+    .btn-add:active { opacity: 0.8; }
+    .pay-hero { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .pay-hero label { font-size: 13px; font-weight: 600; }
+    .pay-hero span { display: block; font-size: 11px; color: var(--muted); }
+    .pay-hero input { max-width: 150px; font-size: 16px; font-weight: 600; color: var(--accent); padding: 9px 10px; }
+    .auto-row { display: flex; justify-content: space-between; align-items: center; background: rgba(16, 185, 129, 0.08); border: 1px solid rgba(16, 185, 129, 0.25); border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; font-size: 13px; }
+    .auto-row .sub { font-size: 11px; color: var(--muted); display: block; }
+    .auto-row .val { font-weight: 600; font-size: 14px; }
+    .summary-line { display: flex; justify-content: space-between; font-size: 13px; padding: 6px 0; border-bottom: 1px solid var(--border); }
+    .summary-line:last-child { border-bottom: none; font-weight: 700; font-size: 15px; padding-top: 10px; }
+    .bottom-dock { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(env(safe-area-inset-bottom, 0px) + 14px); z-index: 30; display: flex; align-items: center; gap: 4px; background: rgba(17, 24, 39, 0.88); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border: 1px solid var(--border-strong); border-radius: 999px; padding: 5px; box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5); }
+    .dock-btn { display: flex; align-items: center; gap: 6px; border: none; background: transparent; color: var(--muted); font-size: 13px; font-weight: 600; padding: 9px 16px; border-radius: 999px; cursor: pointer; transition: all 0.15s ease; }
+    .dock-btn svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .dock-btn.active { background: var(--accent); color: #04130d; }
+    @media (max-width: 480px) { .item-row { grid-template-columns: 1.2fr 0.85fr 0.85fr auto; } .dock-btn { padding: 9px 13px; font-size: 12px; } }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-top">
+      <div class="brand">
+        <div class="brand-icon">
+          <img src="thumbnail.jpg" alt="FH" onerror="this.style.display='none';this.nextElementSibling.style.display='block';" />
+          <svg style="display:none;width:20px;height:20px;" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2">
+            <rect x="3" y="3" width="18" height="18" rx="4"/>
+            <path d="M8 12h8M12 8v8"/>
+          </svg>
+        </div>
+        <div>
+          <h1>Finance Hub</h1>
+          <span id="headerSubtitle">House Running Costs · Monthly</span>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button class="btn-ghost" onclick="exportData()">Export</button>
+        <button class="btn-ghost" onclick="document.getElementById('importFile').click()">Import</button>
+        <input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(event)" />
+      </div>
+    </div>
+    <div class="kpi-strip" id="kpiStrip"></div>
+  </header>
+
+  <main>
+    <section id="tab-house" class="tab-panel active">
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Household Bills</span>
+          <span class="badge">Monthly</span>
+        </div>
+        <div class="row-list" id="houseList"></div>
+        <button class="btn-add" onclick="addHouseRow()">+ Add Household Bill</button>
+      </div>
+    </section>
+
+    <section id="tab-personal" class="tab-panel">
+      <div class="card">
+        <div class="pay-hero">
+          <div>
+            <label for="payInput">Take-Home Pay</label>
+            <span>4-Weekly Pay Packet</span>
+          </div>
+          <input type="number" id="payInput" step="0.01" min="0" placeholder="0.00" oninput="updatePay(this.value)" />
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Linked House Share</span>
+          <span class="badge muted">Raw from House</span>
+        </div>
+        <div class="auto-row">
+          <div>
+            <strong>Home</strong>
+            <span class="sub">Exact My Share from House tab</span>
+          </div>
+          <span class="val" id="linkedHouseShare">£0.00</span>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Personal Expenses</span>
+          <span class="badge">4-Weekly</span>
+        </div>
+        <div class="row-list" id="personalExpenseList"></div>
+        <button class="btn-add" onclick="addPersonalRow('expenses')">+ Add Personal Expense</button>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Investing & Savings Transfers</span>
+          <span class="badge">4-Weekly</span>
+        </div>
+        <div class="row-list" id="personalSavingList"></div>
+        <button class="btn-add" onclick="addPersonalRow('allocations')">+ Add Saving / Investing Line</button>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">4-Weekly Cash Flow Summary</span>
+        </div>
+        <div id="personalSummary"></div>
+      </div>
+    </section>
+
+    <section id="tab-savings" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Savings Pots & AER Interest</span>
+          <span class="badge">Monthly / Annual</span>
+        </div>
+        <div class="row-list" id="savingsList"></div>
+        <button class="btn-add" onclick="addSavingsRow()">+ Add Savings Pot</button>
+      </div>
+    </section>
+  </main>
+
+  <nav class="bottom-dock" aria-label="Primary Navigation">
+    <button class="dock-btn active" data-tab="house" onclick="switchTab('house')">
+      <svg viewBox="0 0 24 24"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 10v10h14V10"/></svg>
+      House
+    </button>
+    <button class="dock-btn" data-tab="personal" onclick="switchTab('personal')">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+      Personal
+    </button>
+    <button class="dock-btn" data-tab="savings" onclick="switchTab('savings')">
+      <svg viewBox="0 0 24 24"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+      Savings
+    </button>
+  </nav>
+
+  <script>
+    const STORAGE_KEY = 'finance_hub_v1';
+    const DEFAULT_STATE = {
+      activeTab: 'house',
+      house: [
+        { id: 1, name: 'Food', total: 0, split: '50' },
+        { id: 2, name: 'Mortgage', total: 0, split: '50' },
+        { id: 3, name: 'Water', total: 0, split: '50' },
+        { id: 4, name: 'Gas', total: 0, split: '50' },
+        { id: 5, name: 'Electric', total: 0, split: '50' },
+        { id: 6, name: 'Service Charge', total: 0, split: '50' },
+        { id: 7, name: 'Council Tax', total: 0, split: '50' },
+        { id: 8, name: 'Home & Life Insurance', total: 0, split: '50' },
+        { id: 9, name: 'Account Cost', total: 0, split: '50' },
+        { id: 10, name: 'Netflix', total: 0, split: '50' },
+        { id: 11, name: 'Internet & Phone', total: 0, split: '50' },
+        { id: 12, name: 'Overpayment', total: 0, split: 'me' },
+        { id: 13, name: 'Child Care', total: 0, split: '50' }
+      ],
+      personal: {
+        pay: 0,
+        expenses: [
+          { id: 101, name: 'Loan', amount: 0 },
+          { id: 102, name: 'Phone', amount: 0 },
+          { id: 103, name: 'Contacts', amount: 0 },
+          { id: 104, name: 'Crunchyroll', amount: 0 },
+          { id: 105, name: 'Petrol', amount: 0 },
+          { id: 106, name: 'Car Insurance', amount: 0 },
+          { id: 107, name: 'Road Tax', amount: 0 },
+          { id: 108, name: 'Gym', amount: 0 },
+          { id: 109, name: 'Parking', amount: 0 },
+          { id: 110, name: 'Misc', amount: 0 }
+        ],
+        allocations: [
+          { id: 201, name: 'Investing', amount: 0 },
+          { id: 202, name: 'P Savings', amount: 0 },
+          { id: 203, name: 'DT Savings', amount: 0 }
+        ]
+      },
+      savings: [
+        { id: 301, name: 'Easy Access', balance: 0, aer: 4.5 },
+        { id: 302, name: 'Cash ISA', balance: 0, aer: 4.75 }
+      ]
+    };
+
+    let state = loadState();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(DEFAULT_STATE);
+        return { ...structuredClone(DEFAULT_STATE), ...JSON.parse(raw) };
+      } catch {
+        return structuredClone(DEFAULT_STATE);
+      }
+    }
+
+    function saveState() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+    const fmt = (n) => '£' + Number(n || 0).toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+    function getHouseTotals() {
+      let total = 0, myShare = 0, partnerShare = 0;
+      state.house.forEach(item => {
+        const val = Number(item.total) || 0;
+        total += val;
+        if (item.split === '50') { myShare += val / 2; partnerShare += val / 2; }
+        else if (item.split === 'me') { myShare += val; }
+        else if (item.split === 'partner') { partnerShare += val; }
+      });
+      return { total, myShare, partnerShare };
+    }
+
+    function switchTab(tab) {
+      state.activeTab = tab;
+      saveState();
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      document.getElementById('tab-' + tab).classList.add('active');
+      document.querySelectorAll('.dock-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+      renderAll();
+    }
+
+    function renderKPIs() {
+      const strip = document.getElementById('kpiStrip');
+      const sub = document.getElementById('headerSubtitle');
+      const h = getHouseTotals();
+
+      if (state.activeTab === 'house') {
+        sub.textContent = 'House Running Costs · Monthly';
+        strip.innerHTML = `
+          <div class="kpi-card"><div class="kpi-label">Total</div><div class="kpi-value">${fmt(h.total)}</div></div>
+          <div class="kpi-card"><div class="kpi-label">My Share</div><div class="kpi-value accent">${fmt(h.myShare)}</div></div>
+          <div class="kpi-card"><div class="kpi-label">Partner</div><div class="kpi-value">${fmt(h.partnerShare)}</div></div>
+        `;
+      } else if (state.activeTab === 'personal') {
+        sub.textContent = 'Personal Cash Flow · 4-Weekly';
+        const exp = state.personal.expenses.reduce((s, r) => s + (Number(r.amount) || 0), 0);
+        const alloc = state.personal.allocations.reduce((s, r) => s + (Number(r.amount) || 0), 0);
+        const pay = Number(state.personal.pay) || 0;
+        const disposable = pay - h.myShare - exp - alloc;
+        strip.innerHTML = `
+          <div class="kpi-card"><div class="kpi-label">Pay</div><div class="kpi-value">${fmt(pay)}</div></div>
+          <div class="kpi-card"><div class="kpi-label">Outgoings</div><div class="kpi-value">${fmt(h.myShare + exp + alloc)}</div></div>
+          <div class="kpi-card"><div class="kpi-label">Disposable</div><div class="kpi-value ${disposable < 0 ? 'danger' : 'accent'}">${fmt(disposable)}</div></div>
+        `;
+      } else {
+        sub.textContent = 'Savings & Interest · Monthly / Annual';
+        const bal = state.savings.reduce((s, r) => s + (Number(r.balance) || 0), 0);
+        const annualInt = state.savings.reduce((s, r) => s + ((Number(r.balance) || 0) * ((Number(r.aer) || 0) / 100)), 0);
+        strip.innerHTML = `
+          <div class="kpi-card"><div class="kpi-label">Total Saved</div><div class="kpi-value">${fmt(bal)}</div></div>
+          <div class="kpi-card"><div class="kpi-label">Monthly Int</div><div class="kpi-value accent">${fmt(annualInt / 12)}</div></div>
+          <div class="kpi-card"><div class="kpi-label">Yearly Int</div><div class="kpi-value accent">${fmt(annualInt)}</div></div>
+        `;
+      }
+    }
+
+    function renderHouse() {
+      const list = document.getElementById('houseList');
+      list.innerHTML = state.house.map(item => {
+        const val = Number(item.total) || 0;
+        const mine = item.split === '50' ? val / 2 : item.split === 'me' ? val : 0;
+        const theirs = item.split === '50' ? val / 2 : item.split === 'partner' ? val : 0;
+        return `
+          <div class="item-row">
+            <input type="text" value="${escapeHtml(item.name)}" oninput="updateHouse(${item.id}, 'name', this.value)" placeholder="Bill name" />
+            <input type="number" step="0.01" min="0" value="${item.total || ''}" oninput="updateHouse(${item.id}, 'total', this.value)" placeholder="£0.00" />
+            <select onchange="updateHouse(${item.id}, 'split', this.value)">
+              <option value="50" ${item.split === '50' ? 'selected' : ''}>50 / 50</option>
+              <option value="me" ${item.split === 'me' ? 'selected' : ''}>100% Me</option>
+              <option value="partner" ${item.split === 'partner' ? 'selected' : ''}>100% Partner</option>
+            </select>
+            <button class="btn-del" onclick="deleteHouse(${item.id})" title="Delete">&times;</button>
+            <div class="item-meta"><span>Me: ${fmt(mine)}</span><span>Partner: ${fmt(theirs)}</span></div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function updateHouse(id, field, val) {
+      const item = state.house.find(r => r.id === id);
+      if (!item) return;
+      item[field] = field === 'total' ? Number(val) || 0 : val;
+      saveState();
+      renderKPIs();
+      if (field === 'total' || field === 'split') {
+        const row = document.querySelector(`[onclick="deleteHouse(${id})"]`).closest('.item-row');
+        const total = Number(item.total) || 0;
+        const mine = item.split === '50' ? total / 2 : item.split === 'me' ? total : 0;
+        const theirs = item.split === '50' ? total / 2 : item.split === 'partner' ? total : 0;
+        row.querySelector('.item-meta').innerHTML = `<span>Me: ${fmt(mine)}</span><span>Partner: ${fmt(theirs)}</span>`;
+      }
+    }
+
+    function addHouseRow() { state.house.push({ id: Date.now(), name: 'New Bill', total: 0, split: '50' }); saveState(); renderAll(); }
+    function deleteHouse(id) { state.house = state.house.filter(r => r.id !== id); saveState(); renderAll(); }
+    function updatePay(val) { state.personal.pay = Number(val) || 0; saveState(); renderKPIs(); renderPersonalSummary(); }
+
+    function renderPersonal() {
+      document.getElementById('payInput').value = state.personal.pay || '';
+      document.getElementById('linkedHouseShare').textContent = fmt(getHouseTotals().myShare);
+      const renderList = (elId, key) => {
+        document.getElementById(elId).innerHTML = state.personal[key].map(item => `
+          <div class="item-row personal">
+            <input type="text" value="${escapeHtml(item.name)}" oninput="updatePersonal('${key}', ${item.id}, 'name', this.value)" placeholder="Label" />
+            <input type="number" step="0.01" min="0" value="${item.amount || ''}" oninput="updatePersonal('${key}', ${item.id}, 'amount', this.value)" placeholder="£0.00" />
+            <button class="btn-del" onclick="deletePersonal('${key}', ${item.id})" title="Delete">&times;</button>
+          </div>
+        `).join('');
+      };
+      renderList('personalExpenseList', 'expenses');
+      renderList('personalSavingList', 'allocations');
+      renderPersonalSummary();
+    }
+
+    function renderPersonalSummary() {
+      const h = getHouseTotals();
+      const pay = Number(state.personal.pay) || 0;
+      const exp = state.personal.expenses.reduce((s, r) => s + (Number(r.amount) || 0), 0);
+      const alloc = state.personal.allocations.reduce((s, r) => s + (Number(r.amount) || 0), 0);
+      const left = pay - h.myShare - exp - alloc;
+      document.getElementById('personalSummary').innerHTML = `
+        <div class="summary-line"><span>Take-Home Pay (4-Weekly)</span><span>${fmt(pay)}</span></div>
+        <div class="summary-line"><span>Home (Raw from House tab)</span><span>-${fmt(h.myShare)}</span></div>
+        <div class="summary-line"><span>Personal Expenses</span><span>-${fmt(exp)}</span></div>
+        <div class="summary-line"><span>Investing & Savings</span><span>-${fmt(alloc)}</span></div>
+        <div class="summary-line"><span>Disposable Left</span><span style="color:${left < 0 ? 'var(--danger)' : 'var(--accent)'}">${fmt(left)}</span></div>
+      `;
+    }
+
+    function updatePersonal(key, id, field, val) {
+      const item = state.personal[key].find(r => r.id === id);
+      if (!item) return;
+      item[field] = field === 'amount' ? Number(val) || 0 : val;
+      saveState(); renderKPIs(); renderPersonalSummary();
+    }
+
+    function addPersonalRow(key) { state.personal[key].push({ id: Date.now(), name: key === 'expenses' ? 'New Expense' : 'New Saving', amount: 0 }); saveState(); renderAll(); }
+    function deletePersonal(key, id) { state.personal[key] = state.personal[key].filter(r => r.id !== id); saveState(); renderAll(); }
+
+    function renderSavings() {
+      document.getElementById('savingsList').innerHTML = state.savings.map(item => {
+        const bal = Number(item.balance) || 0;
+        const aer = Number(item.aer) || 0;
+        const yr = bal * (aer / 100);
+        return `
+          <div class="item-row savings">
+            <input type="text" value="${escapeHtml(item.name)}" oninput="updateSavings(${item.id}, 'name', this.value)" placeholder="Account" />
+            <input type="number" step="0.01" min="0" value="${item.balance || ''}" oninput="updateSavings(${item.id}, 'balance', this.value)" placeholder="Balance £" />
+            <input type="number" step="0.01" min="0" value="${item.aer || ''}" oninput="updateSavings(${item.id}, 'aer', this.value)" placeholder="AER %" />
+            <button class="btn-del" onclick="deleteSavings(${item.id})" title="Delete">&times;</button>
+            <div class="item-meta"><span>Monthly: ${fmt(yr / 12)}</span><span>Yearly: ${fmt(yr)}</span></div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function updateSavings(id, field, val) {
+      const item = state.savings.find(r => r.id === id);
+      if (!item) return;
+      item[field] = field === 'name' ? val : Number(val) || 0;
+      saveState(); renderKPIs();
+      if (field !== 'name') {
+        const row = document.querySelector(`[onclick="deleteSavings(${id})"]`).closest('.item-row');
+        const yr = (Number(item.balance) || 0) * ((Number(item.aer) || 0) / 100);
+        row.querySelector('.item-meta').innerHTML = `<span>Monthly: ${fmt(yr / 12)}</span><span>Yearly: ${fmt(yr)}</span>`;
+      }
+    }
+
+    function addSavingsRow() { state.savings.push({ id: Date.now(), name: 'New Pot', balance: 0, aer: 4.0 }); saveState(); renderAll(); }
+    function deleteSavings(id) { state.savings = state.savings.filter(r => r.id !== id); saveState(); renderAll(); }
+
+    function exportData() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `finance-hub-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(a.href);
+    }
+
+    function importData(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (parsed && parsed.house && parsed.personal && parsed.savings) {
+            state = parsed; saveState(); renderAll(); alert('Backup imported successfully.');
+          } else { alert('Invalid backup file format.'); }
+        } catch { alert('Could not read JSON file.'); }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
+
+    function renderAll() { renderKPIs(); renderHouse(); renderPersonal(); renderSavings(); }
+
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    document.getElementById('tab-' + (state.activeTab || 'house')).classList.add('active');
+    document.querySelectorAll('.dock-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === (state.activeTab || 'house')));
+    renderAll();
+  </script>
+</body>
+</html>
