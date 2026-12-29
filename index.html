@@ -255,14 +255,19 @@
     function saveState() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
     const fmt = (n) => '£' + Number(n || 0).toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
+    function getShares(item) {
+      const val = Number(item.total) || 0;
+      const pct = item.split === 'me' ? 100 : item.split === 'partner' ? 0
+        : item.split === 'custom' ? Number(item.myPct ?? 50) : 50;
+      const mine = val * Math.min(100, Math.max(0, pct)) / 100;
+      return { val, mine, theirs: val - mine };
+    }
+
     function getHouseTotals() {
       let total = 0, myShare = 0, partnerShare = 0;
       state.house.forEach(item => {
-        const val = Number(item.total) || 0;
-        total += val;
-        if (item.split === '50') { myShare += val / 2; partnerShare += val / 2; }
-        else if (item.split === 'me') { myShare += val; }
-        else if (item.split === 'partner') { partnerShare += val; }
+        const { val, mine, theirs } = getShares(item);
+        total += val; myShare += mine; partnerShare += theirs;
       });
       return { total, myShare, partnerShare };
     }
@@ -318,9 +323,7 @@
       document.getElementById('partnerInput').value = state.partnerName || '';
       const list = document.getElementById('houseList');
       list.innerHTML = state.house.map(item => {
-        const val = Number(item.total) || 0;
-        const mine = item.split === '50' ? val / 2 : item.split === 'me' ? val : 0;
-        const theirs = item.split === '50' ? val / 2 : item.split === 'partner' ? val : 0;
+        const { mine, theirs } = getShares(item);
         return `
           <div class="item-row">
             <input type="text" value="${escapeHtml(item.name)}" oninput="updateHouse(${item.id}, 'name', this.value)" placeholder="Bill name" />
@@ -329,8 +332,11 @@
               <option value="50" ${item.split === '50' ? 'selected' : ''}>50 / 50</option>
               <option value="me" ${item.split === 'me' ? 'selected' : ''}>100% Me</option>
               <option value="partner" ${item.split === 'partner' ? 'selected' : ''}>100% ${escapeHtml(partnerName())}</option>
+              <option value="custom" ${item.split === 'custom' ? 'selected' : ''}>Custom %</option>
             </select>
             <button class="btn-del" onclick="deleteHouse(${item.id})" title="Delete">&times;</button>
+            ${item.split === 'custom' ? `<label style="grid-column:1/-1;display:flex;align-items:center;gap:8px;font-size:12px">My share %
+              <input type="number" min="0" max="100" step="0.1" style="width:90px" value="${item.myPct ?? 50}" oninput="updateHouse(${item.id}, 'myPct', this.value)" /></label>` : ''}
             <div class="item-meta"><span>Me: ${fmt(mine)}</span><span>${escapeHtml(partnerName())}: ${fmt(theirs)}</span></div>
           </div>
         `;
@@ -340,14 +346,13 @@
     function updateHouse(id, field, val) {
       const item = state.house.find(r => r.id === id);
       if (!item) return;
-      item[field] = field === 'total' ? Number(val) || 0 : val;
+      item[field] = field === 'total' || field === 'myPct' ? Number(val) || 0 : val;
       saveState();
       renderKPIs();
-      if (field === 'total' || field === 'split') {
+      if (field === 'split') { renderHouse(); return; }
+      if (field === 'total' || field === 'myPct') {
         const row = document.querySelector(`[onclick="deleteHouse(${id})"]`).closest('.item-row');
-        const total = Number(item.total) || 0;
-        const mine = item.split === '50' ? total / 2 : item.split === 'me' ? total : 0;
-        const theirs = item.split === '50' ? total / 2 : item.split === 'partner' ? total : 0;
+        const { mine, theirs } = getShares(item);
         row.querySelector('.item-meta').innerHTML = `<span>Me: ${fmt(mine)}</span><span>${escapeHtml(partnerName())}: ${fmt(theirs)}</span>`;
       }
     }
